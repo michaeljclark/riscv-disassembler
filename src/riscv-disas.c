@@ -2264,13 +2264,16 @@ void inst_fetch(const uint8_t *data, rv_inst *instp, size_t *length)
 }
 
 /* disassemble instruction */
-
-void disasm_inst(char *buf, size_t buflen, rv_isa isa, uint64_t pc, rv_inst inst)
-{
+rv_decode decode_inst(rv_isa isa, uint64_t pc, rv_inst inst){
     rv_decode dec = { .pc = pc, .inst = inst };
     decode_inst_opcode(&dec, isa);
     decode_inst_operands(&dec);
     decode_inst_decompress(&dec, isa);
     decode_inst_lift_pseudo(&dec);
+    return dec;
+}
+void disasm_inst(char *buf, size_t buflen, rv_isa isa, uint64_t pc, rv_inst inst)
+{
+    rv_decode dec = decode_inst(isa, pc, inst);
     decode_inst_format(buf, buflen, 32, &dec);
 }
